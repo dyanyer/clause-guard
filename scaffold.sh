@@ -1,0 +1,263 @@
+#!/usr/bin/env bash
+set -e
+
+# ---------- Directories ----------
+mkdir -p docs/{product,ai,architecture,security,roadmap,risks,kpis}
+mkdir -p prompts/{analysis,classification,risk,summary}
+mkdir -p conversations
+mkdir -p decisions
+mkdir -p ai/{pipeline,models,prompts,evaluation}
+mkdir -p backend/{api,services,models,jobs}
+mkdir -p mobile/{screens,components,state}
+
+# ---------- Helper ----------
+write() { mkdir -p "$(dirname "$1")"; cat > "$1"; }
+
+# ---------- Root ----------
+write README.md <<'EOF'
+---
+title: ClauseGuard
+description: AI-powered contract insight tool for freelancers and small businesses.
+status: planning
+owner: founder
+last_updated: 2026-04-08
+---
+
+# ClauseGuard
+
+AI-generated contract insights for educational purposes only. **Not legal advice.**
+
+See [CLAUDE.md](CLAUDE.md) for operating guidelines and [docs/](docs/) for specs.
+EOF
+
+# ---------- docs/_template.md ----------
+write docs/_template.md <<'EOF'
+---
+title: <Document Title>
+description: <One-line summary>
+category: <product|ai|architecture|security|roadmap|risks|kpis>
+status: draft
+owner: <name>
+created: 2026-04-08
+last_updated: 2026-04-08
+tags: []
+---
+
+# <Document Title>
+
+## Summary
+
+## Details
+
+## Open Questions
+EOF
+
+# ---------- docs section stubs ----------
+for section in product ai architecture security roadmap risks kpis; do
+  write "docs/$section/README.md" <<EOF
+---
+title: ${section^} Docs
+description: Canonical ${section} documentation for ClauseGuard.
+category: ${section}
+status: draft
+owner: founder
+created: 2026-04-08
+last_updated: 2026-04-08
+---
+
+# ${section^}
+
+Canonical ${section} docs live here. Copy \`docs/_template.md\` for new entries.
+EOF
+done
+
+# ---------- prompts/_template.md ----------
+write prompts/_template.md <<'EOF'
+---
+title: <Prompt Title>
+description: <What this prompt does>
+stage: <analysis|classification|risk|summary>
+model: <target model>
+version: 0.1.0
+status: draft
+created: 2026-04-08
+last_updated: 2026-04-08
+---
+
+# <Prompt Title>
+
+## Purpose
+
+## Inputs
+
+## Output Schema
+
+## Prompt Body
+
+## Notes
+EOF
+
+for stage in analysis classification risk summary; do
+  write "prompts/$stage/README.md" <<EOF
+---
+title: ${stage^} Prompts
+description: Prompts for the ${stage} stage of the AI pipeline.
+stage: ${stage}
+status: draft
+last_updated: 2026-04-08
+---
+
+# ${stage^} Prompts
+EOF
+done
+
+# ---------- conversations ----------
+write conversations/_template.md <<'EOF'
+---
+title: Session <N> — <Topic>
+session: <N>
+date: 2026-04-08
+participants: [founder, claude]
+status: raw
+summary: <One-line summary>
+tags: []
+---
+
+# Session <N> — <Topic>
+
+## Prompt
+
+## Response
+
+## Key Takeaways
+
+## Follow-ups
+EOF
+
+write conversations/session-1.md <<'EOF'
+---
+title: Session 1 — Product Vision & MVP
+session: 1
+date: 2026-04-08
+participants: [founder, claude]
+status: raw
+summary: Captured product vision, target users, MVP features, AI considerations, roadmap, KPIs, next steps.
+tags: [vision, mvp, roadmap, kpis]
+---
+
+# Session 1 — Product Vision & MVP
+
+## Prompt
+<!-- Paste original prompt here -->
+
+## Response
+<!-- Paste Claude's response here -->
+
+## Key Takeaways
+- Product vision
+- Target users
+- MVP features
+- AI considerations
+- Roadmap
+- KPIs
+- Next steps
+
+## Follow-ups
+EOF
+
+write conversations/session-2.md <<'EOF'
+---
+title: Session 2 — Folder Structure & Documentation System
+session: 2
+date: 2026-04-08
+participants: [founder, claude]
+status: raw
+summary: Proposed complete folder structure and documentation system for ClauseGuard.
+tags: [structure, docs, scaffolding]
+---
+
+# Session 2 — Folder Structure & Documentation System
+
+## Prompt
+<!-- Paste original prompt here -->
+
+## Response
+<!-- Paste Claude's response here -->
+
+## Key Takeaways
+
+## Follow-ups
+EOF
+
+# ---------- decisions (ADRs) ----------
+write decisions/_template.md <<'EOF'
+---
+id: ADR-<NNNN>
+title: <Decision Title>
+status: proposed
+date: 2026-04-08
+deciders: [founder]
+tags: []
+---
+
+# ADR-<NNNN>: <Decision Title>
+
+## Context
+
+## Decision
+
+## Consequences
+
+## Alternatives Considered
+EOF
+
+write decisions/ADR-0001-record-architecture-decisions.md <<'EOF'
+---
+id: ADR-0001
+title: Record Architecture Decisions
+status: accepted
+date: 2026-04-08
+deciders: [founder]
+tags: [process]
+---
+
+# ADR-0001: Record Architecture Decisions
+
+## Context
+ClauseGuard needs a durable log of architectural choices.
+
+## Decision
+Use ADRs stored in `/decisions`, one file per decision, based on `_template.md`.
+
+## Consequences
+- Transparent history of trade-offs
+- Easier onboarding and Claude context
+
+## Alternatives Considered
+- Ad-hoc notes in docs/
+EOF
+
+# ---------- ai / backend / mobile READMEs ----------
+for area in ai backend mobile; do
+  write "$area/README.md" <<EOF
+---
+title: ${area^} Module
+description: ${area^} code and specs for ClauseGuard. Scaffold only — no code yet.
+status: scaffold
+last_updated: 2026-04-08
+---
+
+# ${area^}
+
+Placeholder. See \`docs/architecture/\` for design.
+EOF
+done
+
+for sub in ai/pipeline ai/models ai/prompts ai/evaluation \
+           backend/api backend/services backend/models backend/jobs \
+           mobile/screens mobile/components mobile/state; do
+  write "$sub/.gitkeep" <<EOF
+EOF
+done
+
+echo "ClauseGuard scaffold created."

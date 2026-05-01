@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "categories": [
+    {
+      "id": "IP_ASSIGNMENT",
+      "name": "Intellectual Property Assignment",
+      "risk_bias": "HIGH"
+    },
+    {
+      "id": "NON_COMPETE",
+      "name": "Non-Compete",
+      "risk_bias": "HIGH"
+    },
+    {
+      "id": "NON_SOLICIT",
+      "name": "Non-Solicitation",
+      "risk_bias": "MEDIUM"
+    }
+  ]
+}
