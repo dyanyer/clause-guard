@@ -77,7 +77,7 @@ All AI processing is **asynchronous**. Large files are processed as background j
 - Keep modules small and modular.
 - Separate AI logic from business logic.
 - Design APIs before implementing features.
-- Web-first (Next.js / TypeScript recommended) for faster time-to-market; React Native mobile app in Phase 6.
+- Web-first (Next.js / TypeScript recommended) for faster time-to-market; flutter mobile app in Phase 6.
 
 ## Open Questions
 - Which cloud provider and region will satisfy GDPR data-residency requirements?

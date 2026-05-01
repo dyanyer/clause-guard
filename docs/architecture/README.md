@@ -30,7 +30,7 @@ All AI work runs as background jobs via a job queue. Contracts are stored in enc
 - Small, modular units.
 - AI logic separated from business logic.
 - APIs designed before features are implemented.
-- Web-first (Next.js / TypeScript) for MVP speed; React Native mobile in Phase 6.
+- Web-first (Next.js / TypeScript) for MVP speed; flutter mobile in Phase 6.
 
 ### Planned file structure (Session 2)
 - `system-overview.md` — the three-component diagram and flow.

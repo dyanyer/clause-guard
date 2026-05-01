@@ -37,7 +37,7 @@ Session 1 laid out a 6-phase plan (Phase 0 through Phase 6) that moves from mark
 
 ### Phase 2 — Pre-Development Prep
 **Goal:** Set up rails before writing app code.
-- Choose tech stack (recommended: TypeScript/Next.js web first, React Native later).
+- Choose tech stack (recommended: TypeScript/Next.js web first, flutter later).
 - Set up infrastructure (cloud, storage, queues).
 - AI provider selection + contract negotiation.
 - Data schema + API spec.
@@ -70,7 +70,7 @@ Session 1 laid out a 6-phase plan (Phase 0 through Phase 6) that moves from mark
 - **Exit gate:** 500 paying users.
 
 ### Phase 6 — Growth & Expansion
-- Mobile app (React Native).
+- Mobile app (flutter).
 - Benchmark database.
 - Team tier rollout.
 - API partnerships (Bonsai, HoneyBook, Dubsado).

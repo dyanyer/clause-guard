@@ -297,7 +297,7 @@ Legal review of disclaimers + ToS
 Phase 2 — Pre-Development Prep
 Goal: Set up rails before writing app code.
 
-Choose tech stack (recommend: TypeScript/Next.js web first, React Native later)
+Choose tech stack (recommend: TypeScript/Next.js web first, flutter later)
 Set up infrastructure (cloud, storage, queues)
 AI provider selection + contract negotiation
 Data schema + API spec
@@ -326,7 +326,7 @@ Content marketing (contract breakdowns)
 Partnerships with freelance platforms
 Paid acquisition experiments (small budget)
 Phase 6 — Growth & Expansion
-Mobile app (React Native)
+Mobile app (flutter)
 Benchmark database
 Team tier rollout
 API partnerships
