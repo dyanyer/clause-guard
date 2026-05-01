@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContractStatus {
+  UPLOADED
+  PROCESSING
+  ANALYZED
+  FAILED
+  DELETED
+}
+
+enum AnalysisJobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum ClauseType {
+  NON_COMPETE
+  NON_SOLICITATION
+  IP_ASSIGNMENT
+  LIABILITY_LIMITATION
+  INDEMNIFICATION
+  TERMINATION
+  AUTO_RENEWAL
+  CONFIDENTIALITY
+  PAYMENT_TERMS
+  ARBITRATION
+  GOVERNING_LAW
+  EXCLUSIVITY
+  OTHER
+}
+
+enum RiskBand {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String?
+  email         String?    @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  contracts     Contract[]
+  auditLogs     AuditLog[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Contract {
+  id               String         @id @default(cuid())
+  userId           String
+  title            String
+  originalFileName String?
+  contentType      String
+  sizeBytes        Int
+  storageBucket    String
+  storageKey       String
+  storageVersion   String?
+  encrypted        Boolean        @default(true)
+  textHash         String?
+  status           ContractStatus @default(UPLOADED)
+  deletedAt        DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  analysisJobs AnalysisJob[]
+  findings     ClauseFinding[]
+  auditLogs    AuditLog[]
+
+  @@index([userId, createdAt])
+  @@index([userId, status])
+  @@index([textHash])
+}
+
+model AnalysisJob {
+  id           String            @id @default(cuid())
+  contractId   String
+  status       AnalysisJobStatus @default(QUEUED)
+  provider     String?
+  model        String?
+  queuedAt     DateTime          @default(now())
+  startedAt    DateTime?
+  completedAt  DateTime?
+  errorCode    String?
+  errorMessage String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  contract Contract        @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  findings ClauseFinding[]
+
+  @@index([contractId, status])
+}
+
+model ClauseFinding {
+  id                   String     @id @default(cuid())
+  contractId           String
+  analysisJobId        String?
+  clauseId             String
+  clauseType           ClauseType
+  quotedText           String     @db.Text
+  riskScore            Int
+  riskBand             RiskBand
+  confidence           Float
+  isLowConfidence      Boolean    @default(false)
+  explanation          String     @db.Text
+  legalDisclaimer      String     @db.Text
+  attorneyReviewNotice String?    @db.Text
+  signals              Json?
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+
+  contract    Contract     @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  analysisJob AnalysisJob? @relation(fields: [analysisJobId], references: [id], onDelete: SetNull)
+
+  @@index([contractId, riskBand])
+  @@index([analysisJobId])
+}
+
+model AuditLog {
+  id            String   @id @default(cuid())
+  userId        String
+  contractId    String?
+  action        String
+  metadata      Json?
+  ipHash        String?
+  userAgentHash String?
+  createdAt     DateTime @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contract Contract? @relation(fields: [contractId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([contractId])
+}

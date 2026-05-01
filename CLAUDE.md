@@ -1,3 +1,95 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+---
+
+## Commands
+
+```bash
+# Development
+npm run dev          # Next.js app on localhost:3000
+npm run dev:worker   # BullMQ analysis worker (separate process)
+
+# Infrastructure (required before running locally)
+docker compose up -d # starts PostgreSQL, Redis, MinIO
+
+# Database
+npm run prisma:generate  # regenerate Prisma client after schema changes
+npm run prisma:push      # push schema to dev database (no migration file)
+npm run prisma:migrate   # create and apply a migration file
+
+# Type checking & tests
+npm run lint         # runs tsc --noEmit (no ESLint configured)
+npm test             # vitest run (all tests in tests/**)
+npm run test:watch   # vitest watch mode
+
+# Run a single test file
+npx vitest run tests/ai/risk-scoring.test.ts
+```
+
+Copy `.env.example` to `.env` and fill in `LLM_API_KEY` before running.
+
+---
+
+## Architecture
+
+ClauseGuard is a **Next.js 16 app** (App Router) backed by **PostgreSQL** (Prisma), **Redis** (BullMQ), and **MinIO/S3** for encrypted contract storage.
+
+### Two processes in production
+
+| Process | Entry point | Role |
+|---|---|---|
+| Next.js server | `npm run dev` | HTTP API + React UI |
+| Analysis worker | `npm run dev:worker` | BullMQ consumer, runs AI pipeline |
+
+The worker imports from `src/lib/analysis/process-analysis-job` and calls the AI pipeline. Both share the same database and environment variables.
+
+### Path aliases
+
+| Alias | Resolves to |
+|---|---|
+| `@/*` | `src/*` |
+| `@ai/*` | `ai/*` |
+
+### AI pipeline (`ai/pipeline/`)
+
+Each module is independently importable and single-purpose:
+
+- **text-extraction** — extract raw text from uploaded files
+- **segmentation** — split text into discrete clause candidates
+- **classification** — map each candidate to a `ClauseType` enum value
+- **deterministic-analysis** — rule-based risk signals (no LLM calls)
+- **risk-scoring** — combine signals into a 0–100 score + `RiskBand`
+- **explanations** — call the LLM to generate plain-language explanations
+- **result-validation** — Zod-validate LLM output before persisting
+- **schemas** — shared Zod schemas used across pipeline stages
+- **types** — shared TypeScript types
+- **llm-client** — thin wrapper around the OpenAI-compatible SDK; reads `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` from env
+
+The LLM client uses `response_format: { type: "json_object" }` and is swappable via `StructuredLlmClient` interface.
+
+Prompts are stored as markdown in `ai/prompts/` and `prompts/`.
+
+### Data model highlights (`prisma/schema.prisma`)
+
+- `Contract` — references S3 key; always `encrypted: true`; `textHash` enables de-duplication
+- `AnalysisJob` — job lifecycle (QUEUED → RUNNING → SUCCEEDED/FAILED); linked to `ClauseFinding[]`
+- `ClauseFinding` — one row per detected clause; includes `quotedText`, `riskScore`, `riskBand`, `confidence`, `explanation`, `legalDisclaimer`
+- `AuditLog` — hashed IP/user-agent; contract text never logged
+
+### Authentication
+
+NextAuth v5 (beta) with Prisma adapter, database sessions. Auth providers are intentionally empty — add Google or email after legal sign-off. Dev bypass available via `ALLOW_DEV_AUTH=true`.
+
+### Key invariants
+
+- Contract file content must never appear in logs or error messages.
+- Every `ClauseFinding` must carry a `legalDisclaimer`; high-risk findings must also carry `attorneyReviewNotice`.
+- Low-confidence results (`confidence < 0.6`) are flagged via `isLowConfidence: true`.
+
+---
+
 # ClauseGuard
 
 AI-powered contract insight tool designed for freelancers and small businesses.
